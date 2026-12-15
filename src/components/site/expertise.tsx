@@ -1,63 +1,102 @@
+import { Fragment } from "react"
 import { cn } from "@/lib/utils"
-import { expertise, practices } from "@/data/portfolio"
-import { SectionMark, grid, shell } from "./marks"
+import { expertise, practices, sectionNo, toolkit } from "@/data/portfolio"
+import { SectionMark, grid, sectionY, shell } from "./marks"
 import { Reveal } from "./reveal"
 
-export function Expertise() {
+/**
+ * Skills: methods (kinds of testing) and instruments (tools), set as one typeset index.
+ * These are reference lists, so they are set at reading size: dense, scannable, not poster-sized.
+ */
+export function Skills() {
+  const toolCount = toolkit.reduce((n, g) => n + g.items.length, 0)
   return (
-    <section id="expertise" aria-labelledby="expertise-title" className="relative py-24 md:py-36">
+    <section id="skills" aria-labelledby="skills-title" className={cn("relative", sectionY)}>
       <div className={shell}>
-        <SectionMark n="04" label="Testing expertise" code={`TS-04 / ${expertise.length} TYPES`} />
+        <SectionMark
+          n={sectionNo("skills")}
+          label="Skills"
+          code={`TS-06 / ${expertise.length} METHODS · ${toolCount} TOOLS`}
+        />
 
         <div className={cn(grid, "mt-10 gap-y-12 md:mt-14")}>
           <div className="col-span-12 lg:col-span-4">
             <Reveal className="lg:sticky lg:top-28">
               <h2
-                id="expertise-title"
+                id="skills-title"
                 className="font-display text-[clamp(2.5rem,5vw,4.75rem)] leading-[0.92] font-bold tracking-[-0.03em] [font-stretch:78%]"
               >
-                Ways I<br />
-                break <span className="text-cobalt">things.</span>
+                Ways I <br />
+                break things.
               </h2>
-              <p className="mt-6 max-w-sm leading-relaxed text-ink/75">
-                Each kind of testing answers a different question. Knowing which one to ask, and when, is most of the
-                job.
-              </p>
-              <ul className="annot mt-8 flex flex-wrap gap-x-1 gap-y-2 text-ink/70">
+              <p className="mt-5 max-w-sm leading-relaxed text-ink/80">Each kind of testing answers a different question.</p>
+              <p className="annot mt-8 text-ink/70">Practices</p>
+              <ul className="mt-2 flex flex-wrap gap-x-1 gap-y-1 text-[0.95rem]">
                 {practices.map((p, i) => (
                   <li key={p} className="flex items-center gap-1">
                     {p}
-                    {i < practices.length - 1 && <span className="text-ink/30">/</span>}
+                    {i < practices.length - 1 && <span aria-hidden className="text-ink/30">/</span>}
                   </li>
                 ))}
               </ul>
             </Reveal>
           </div>
 
-          <ol className="col-span-12 border-t border-ink lg:col-span-8">
-            {expertise.map((t, i) => (
-              <Reveal as="li" key={t.name} delay={Math.min(i * 0.03, 0.15)}>
-                <div className="group relative isolate grid grid-cols-[2.5rem_1fr] items-baseline gap-x-3 overflow-hidden border-b border-ink/25 py-5 md:grid-cols-[3.5rem_1fr_minmax(0,17rem)] md:gap-x-6 md:py-6">
-                  {/* hover sweep */}
-                  <span
-                    aria-hidden
-                    className="absolute inset-0 -z-10 origin-left scale-x-0 bg-mist transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
-                  />
-                  <span className="font-mono text-xs text-ink/50 tabular-nums">T-{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="flex items-center gap-3 font-display text-[clamp(1.9rem,4vw,3.6rem)] leading-none font-semibold tracking-[-0.025em] [font-stretch:80%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2">
-                    {t.name}
-                    <span
-                      aria-hidden
-                      className="size-2.5 shrink-0 border border-ink/40 transition-colors duration-300 group-hover:border-cobalt group-hover:bg-cobalt md:size-3"
-                    />
-                  </h3>
-                  <p className="col-start-2 mt-2 text-[0.95rem] leading-snug text-ink/70 md:col-start-3 md:mt-0 md:self-center">
-                    {t.note}
-                  </p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
+          <div className="col-span-12 lg:col-span-8">
+            {/* A. Methods */}
+            <Reveal>
+              <h3 className="annot flex items-baseline gap-3 border-b-2 border-ink pb-2">
+                <span className="hand text-xl leading-none text-cobalt">A.</span> Methods
+              </h3>
+            </Reveal>
+            {/* Names only: the one-line notes stay in the data for Otto, and show as a tooltip. */}
+            <Reveal>
+              <ol className="grid grid-cols-2 sm:grid-cols-3">
+                {expertise.map((t, i) => (
+                  <li
+                    key={t.name}
+                    title={t.note}
+                    className="flex items-baseline gap-2.5 border-b border-ink/25 py-3 pr-3"
+                  >
+                    <span className="font-mono text-[0.7rem] text-ink/70 tabular-nums">T-{String(i + 1).padStart(2, "0")}</span>
+                    <span className="misreg font-display text-2xl leading-none font-semibold tracking-[-0.02em] [font-stretch:82%]">
+                      {t.name}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
+
+            {/* B. Instruments */}
+            <Reveal className="mt-10 md:mt-12">
+              <h3 className="annot flex items-baseline gap-3 border-b-2 border-ink pb-2">
+                <span className="hand text-xl leading-none text-cobalt">B.</span> Instruments
+              </h3>
+              <dl>
+                {toolkit.map((g) => (
+                  <div key={g.group} className="grid gap-y-1 border-b border-ink/25 py-3 sm:grid-cols-[12rem_1fr] sm:gap-x-6">
+                    <dt className="annot pt-1.5 text-ink/70">{g.group}</dt>
+                    <dd>
+                      <ul className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                        {g.items.map((item, i) => (
+                          <Fragment key={item}>
+                            <li className="font-display text-[1.35rem] leading-tight font-medium tracking-[-0.015em] [font-stretch:88%]">
+                              {item}
+                            </li>
+                            {i < g.items.length - 1 && (
+                              <li aria-hidden className="text-[1.35rem] leading-tight font-light text-ink/25">
+                                /
+                              </li>
+                            )}
+                          </Fragment>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Reveal>
+          </div>
         </div>
       </div>
     </section>

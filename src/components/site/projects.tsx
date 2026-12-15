@@ -1,16 +1,17 @@
 "use client"
 
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react"
+import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react"
+import { useReducedMotion } from "./use-reduced-motion"
 import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
-import { projects, type ProjectArt } from "@/data/portfolio"
-import { SectionMark, grid, shell } from "./marks"
+import { projects, sectionNo, type ProjectArt } from "@/data/portfolio"
+import { SectionMark, grid, sectionY, shell } from "./marks"
 import { Reveal, ease } from "./reveal"
 
 const tone: Record<ProjectArt, string> = {
   rivals: "bg-cobalt text-ivory",
   records: "bg-ink text-ivory",
-  route: "bg-signal text-ink",
+  route: "bg-signal text-ivory",
 }
 
 function Art({ art, play }: { art: ProjectArt; play: boolean }) {
@@ -26,7 +27,7 @@ function Art({ art, play }: { art: ProjectArt; play: boolean }) {
       <div className="space-y-5">
         {bars.map((b, i) => (
           <div key={b.label}>
-            <div className="annot mb-1.5 flex justify-between opacity-80">
+            <div className="annot mb-1.5 flex justify-between opacity-90">
               <span>{b.label}</span>
               <span>Goal ▸</span>
             </div>
@@ -36,12 +37,12 @@ function Art({ art, play }: { art: ProjectArt; play: boolean }) {
                 style={{ background: b.c }}
                 initial={anim ? { width: 0 } : false}
                 animate={{ width: `${b.w * 100}%` }}
-                transition={{ duration: 1.1, delay: 0.15 + i * 0.15, ease }}
+                transition={{ duration: 0.7, delay: 0.1 + i * 0.1, ease }}
               />
             </div>
           </div>
         ))}
-        <p className="annot opacity-70">✓ Progress approved by friends</p>
+        <p className="annot opacity-90">✓ Progress approved by friends</p>
       </div>
     )
   }
@@ -85,7 +86,7 @@ function Art({ art, play }: { art: ProjectArt; play: boolean }) {
         strokeWidth="2.5"
         initial={anim ? { pathLength: 0 } : false}
         animate={{ pathLength: 0.72 }}
-        transition={{ duration: 1.3, ease }}
+        transition={{ duration: 0.8, ease }}
       />
       {[
         [8, 82],
@@ -105,7 +106,7 @@ function Poster({ index, play, className }: { index: number; play: boolean; clas
   const p = projects[index]
   return (
     <div className={cn("flex aspect-[4/5] flex-col justify-between p-5", tone[p.art], className)}>
-      <div className="annot flex justify-between opacity-80">
+      <div className="annot flex justify-between opacity-90">
         <span>P-{String(index + 1).padStart(2, "0")}</span>
         <span>{p.kind}</span>
       </div>
@@ -140,20 +141,20 @@ export function Projects() {
   }
 
   return (
-    <section id="projects" aria-labelledby="projects-title" className="relative overflow-x-clip py-24 md:py-36">
+    <section id="projects" aria-labelledby="projects-title" className={cn("relative overflow-x-clip", sectionY)}>
       <div className={shell}>
-        <SectionMark n="08" label="Projects" code={`TS-08 / ${projects.length} BUILDS`} />
+        <SectionMark n={sectionNo("projects")} label="Projects" code={`TS-07 / ${projects.length} BUILDS`} />
 
         <Reveal className={cn(grid, "mt-10 items-end gap-y-6 md:mt-14")}>
           <h2
             id="projects-title"
             className="col-span-12 font-display text-[clamp(2.5rem,5vw,4.75rem)] leading-[0.92] font-bold tracking-[-0.03em] [font-stretch:78%] lg:col-span-7"
           >
-            Things I&apos;ve built, <span className="text-cobalt">and tested</span>.
+            Things I&apos;ve built, and tested.
           </h2>
-          <p className="col-span-12 max-w-sm leading-relaxed text-ink/70 lg:col-span-4 lg:col-start-9">
+          <p className="col-span-12 max-w-sm leading-relaxed text-ink/80 lg:col-span-4 lg:col-start-9">
             Knowing how software is made makes me better at finding where it breaks.
-            {canHover && <span className="annot mt-2 block text-ink/50">Hover a project to preview it.</span>}
+            {canHover && <span className="annot mt-2 block text-ink/70">Hover a project to preview it.</span>}
           </p>
         </Reveal>
 
@@ -169,14 +170,14 @@ export function Projects() {
                 onPointerEnter={() => canHover && setActive(i)}
                 className={cn(grid, "group gap-y-5 border-b border-ink/25 py-8 md:py-10")}
               >
-                <span className="col-span-2 pt-2 font-mono text-xs text-ink/50 tabular-nums md:col-span-1">
+                <span className="col-span-2 pt-2 font-mono text-xs text-ink/70 tabular-nums md:col-span-1">
                   P-{String(i + 1).padStart(2, "0")}
                 </span>
                 <div className="col-span-10 md:col-span-11 lg:col-span-6">
-                  <h3 className="font-display text-[clamp(2.1rem,4.6vw,4.4rem)] leading-[0.92] font-bold tracking-[-0.03em] [font-stretch:78%] transition-[color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-3 group-hover:text-cobalt">
+                  <h3 className="font-display text-[clamp(2.1rem,4.2vw,4.1rem)] leading-[0.92] font-bold tracking-[-0.03em] [font-stretch:78%] transition-[color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-3 misreg-group">
                     {p.title}
                   </h3>
-                  <p className="annot mt-3 text-ink/55">{p.kind}</p>
+                  <p className="annot mt-3 text-ink/70">{p.kind}</p>
                 </div>
 
                 {/* Inline poster for touch / small screens; desktop pointers get the cursor preview instead. */}
@@ -188,11 +189,26 @@ export function Projects() {
                   <p className="leading-relaxed text-ink/80">{p.description}</p>
                   <ul className="mt-4 flex flex-wrap gap-1.5">
                     {p.stack.map((s) => (
-                      <li key={s} className="annot border border-ink/25 px-2 py-1 text-ink/75">
+                      <li key={s} className="annot border border-ink/25 px-2 py-1 text-ink/80">
                         {s}
                       </li>
                     ))}
                   </ul>
+                  {p.links && p.links.length > 0 && (
+                    <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+                      {p.links.map((l) => (
+                        <a
+                          key={l.href}
+                          href={l.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="link-draw font-medium [background-size:100%_1px] hover:text-signal"
+                        >
+                          {l.label} <span aria-hidden>↗</span>
+                        </a>
+                      ))}
+                    </p>
+                  )}
                 </div>
               </article>
             </Reveal>
@@ -213,7 +229,7 @@ export function Projects() {
                     animate={{ opacity: 1, scale: 1, rotate: -2 }}
                     exit={{ opacity: 0, scale: 0.95, rotate: 0 }}
                     transition={{ duration: 0.35, ease }}
-                    className="shadow-[12px_12px_0_0_var(--ink)]"
+                    className="shadow-[10px_10px_0_0_var(--signal)]"
                   >
                     <Poster index={active} play />
                   </motion.div>

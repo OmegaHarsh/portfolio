@@ -1,6 +1,7 @@
 "use client"
 
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react"
+import { AnimatePresence, motion, useInView } from "motion/react"
+import { useReducedMotion } from "./use-reduced-motion"
 import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { labAreas } from "@/data/portfolio"
@@ -30,6 +31,27 @@ const stateLabel: Record<CellState, string> = {
   defect: "Defect flagged",
   fixed: "Fix verified",
 }
+
+/* Hand-drawn marks used inside the proof grid. */
+const Tick = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 20 20" aria-hidden className={cn("size-[70%]", className)}>
+    <path d="M3 11 C 5 13, 7 15, 8 17 C 11 11, 14 7, 18 3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+const Ring = ({ draw }: { draw: boolean }) => (
+  <svg viewBox="0 0 40 30" aria-hidden className="pointer-events-none absolute -inset-[30%] size-[160%] overflow-visible">
+    <motion.path
+      d="M8 17 C 4 7, 22 2, 30 5 C 39 9, 38 22, 27 26 C 16 30, 4 25, 5 15 C 6 10, 11 7, 16 6"
+      fill="none"
+      stroke="var(--signal)"
+      strokeWidth="2"
+      strokeLinecap="round"
+      initial={draw ? { pathLength: 0 } : false}
+      animate={{ pathLength: 1 }}
+      transition={{ duration: 0.45, ease: [0.65, 0, 0.35, 1] }}
+    />
+  </svg>
+)
 
 export function TestLab() {
   const ref = useRef<HTMLDivElement>(null)
@@ -99,29 +121,33 @@ export function TestLab() {
   return (
     <figure className="w-full">
       <div ref={ref} className="border border-ink bg-ivory">
-        {/* Header strip */}
+        {/* Header strip, set like a form heading */}
         <div className="annot flex items-center justify-between gap-3 border-b border-ink px-3 py-2.5 sm:px-4">
-          <span className="flex items-center gap-2 text-ink">
+          <span className="flex items-center gap-2 text-ink/75">
             <span className="bg-ink px-1.5 py-0.5 text-ivory">LAB/01</span>
             <span className="hidden sm:inline">Chatbot conversation suite</span>
           </span>
           <span className={cn("flex items-center gap-2", status.tone)} aria-live="polite">
-            <span className={cn("size-1.5", status.dot)} />
+            <span className={cn("size-1.5 rounded-full", status.dot)} />
             {status.text}
           </span>
         </div>
 
-        {/* Matrix */}
-        <div className="px-3 pt-4 pb-3 sm:px-4" aria-hidden="true" onPointerLeave={() => setHover(null)}>
+        {/* Proof grid */}
+        <div
+          className="cursor-crosshair px-3 pt-4 pb-3 sm:px-4"
+          aria-hidden="true"
+          onPointerLeave={() => setHover(null)}
+        >
           <div className="grid grid-cols-[4.25rem_1fr] gap-x-2 sm:grid-cols-[5.25rem_1fr] sm:gap-x-3">
             <span />
-            <div className="mb-1.5 grid grid-cols-12 gap-[3px] sm:gap-1">
+            <div className="mb-1.5 grid grid-cols-12">
               {Array.from({ length: COLS }, (_, c) => (
                 <span
                   key={c}
                   className={cn(
                     "text-center font-mono text-[9px] tabular-nums transition-colors",
-                    p === "run" && c === col ? "text-cobalt" : "text-ink/40"
+                    p === "run" && c === col ? "font-bold text-cobalt" : "text-ink/40"
                   )}
                 >
                   {String(c + 1).padStart(2, "0")}
@@ -134,12 +160,12 @@ export function TestLab() {
                 <span
                   className={cn(
                     "annot flex items-center truncate text-[10px] transition-colors",
-                    hover?.r === r ? "text-cobalt" : "text-ink/70"
+                    hover?.r === r ? "text-signal" : "text-ink/70"
                   )}
                 >
                   {area}
                 </span>
-                <div className="grid grid-cols-12 gap-[3px] py-[1.5px] sm:gap-1 sm:py-0.5">
+                <div className="grid grid-cols-12 border-t border-l border-ink/15 last:border-b">
                   {Array.from({ length: COLS }, (_, c) => {
                     const s = cellState(r, c)
                     const isHover = hover?.r === r && hover?.c === c
@@ -148,23 +174,27 @@ export function TestLab() {
                         key={c}
                         onPointerEnter={() => setHover({ r, c })}
                         className={cn(
-                          "relative grid h-[1.1rem] place-items-center border transition sm:h-6-[background-color,border-color,transform] duration-300",
-                          s === "idle" && "border-ink/15 bg-transparent",
-                          s === "running" && "border-cobalt bg-mist",
-                          s === "pass" && "border-cobalt bg-cobalt",
-                          s === "defect" && "border-signal bg-signal",
-                          s === "fixed" && "border-cobalt bg-cobalt",
-                          isHover && "z-10 scale-[1.2] outline outline-1 outline-offset-1 outline-ink"
+                          "relative grid h-[1.25rem] place-items-center border-r border-b border-ink/15 transition-colors duration-300 sm:h-7",
+                          s === "running" && "bg-mist",
+                          isHover && "bg-ink/[0.06]"
                         )}
                       >
+                        {s === "pass" && <Tick className="text-cobalt" />}
+                        {s === "running" && <span className="h-[60%] w-px bg-cobalt lab-pulse" />}
                         {s === "defect" && (
-                          <motion.span
-                            initial={reduce ? false : { scale: 0 }}
-                            animate={{ scale: 1 }}
-                            className="block aspect-square h-[42%] rotate-45 bg-ivory"
-                          />
+                          <>
+                            <Ring draw={!reduce} />
+                            <svg viewBox="0 0 20 20" className="size-[55%] text-signal">
+                              <path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+                            </svg>
+                          </>
                         )}
-                        {s === "fixed" && <span className="block aspect-square h-[38%] rounded-full bg-signal" />}
+                        {s === "fixed" && (
+                          <>
+                            <Ring draw={false} />
+                            <Tick className="text-cobalt" />
+                          </>
+                        )}
                       </span>
                     )
                   })}
@@ -174,8 +204,8 @@ export function TestLab() {
           </div>
 
           {/* Inspector readout */}
-          <div className="annot mt-3 flex h-5 items-center gap-2 text-ink/60">
-            <span className="text-ink/40">Inspect ›</span>
+          <div className="annot mt-3 flex h-5 items-center gap-2 text-ink/70">
+            <span className="text-ink/65">Inspect ›</span>
             <AnimatePresence mode="wait" initial={false}>
               {inspected ? (
                 <motion.span
@@ -205,33 +235,31 @@ export function TestLab() {
           </div>
         </div>
 
-        {/* Readings */}
+        {/* Readings, set like the totals row of a form */}
         <dl className="grid grid-cols-3 border-t border-ink">
-          <div className="border-r border-ink px-3 py-3 sm:px-4">
-            <dt className="annot text-ink/60">Coverage</dt>
+          <div className="border-r border-ink/25 px-3 py-3 sm:px-4">
+            <dt className="annot text-ink/70">Coverage</dt>
             <dd className="mt-1 font-display text-3xl font-semibold tracking-tight tabular-nums [font-stretch:80%] sm:text-4xl">
               {coverage}
-              <span className="text-lg text-ink/50">%</span>
+              <span className="text-lg text-ink/65">%</span>
+              {/* the meter sits inside the <dd>: a <dl> group may only hold dt/dd */}
+              <span aria-hidden className="mt-2 block h-[3px] w-full bg-ink/10">
+                <span className="block h-full bg-ink transition-[width] duration-300 ease-out" style={{ width: `${coverage}%` }} />
+              </span>
             </dd>
-            <div className="mt-2 h-1 w-full bg-mist">
-              <div
-                className="h-full bg-cobalt transition-[width] duration-300 ease-out"
-                style={{ width: `${coverage}%` }}
-              />
-            </div>
           </div>
-          <div className="border-r border-ink px-3 py-3 sm:px-4">
-            <dt className="annot text-ink/60">Executed</dt>
+          <div className="border-r border-ink/25 px-3 py-3 sm:px-4">
+            <dt className="annot text-ink/70">Executed</dt>
             <dd className="mt-1 font-display text-3xl font-semibold tracking-tight tabular-nums [font-stretch:80%] sm:text-4xl">
               {executed}
-              <span className="text-lg text-ink/50">/{TOTAL}</span>
+              <span className="text-lg text-ink/65">/{TOTAL}</span>
             </dd>
           </div>
           <div className="px-3 py-3 sm:px-4">
-            <dt className="annot text-ink/60">Defects</dt>
+            <dt className="annot text-ink/70">Defects</dt>
             <dd className="mt-1 flex items-baseline gap-2 font-display text-3xl font-semibold tracking-tight tabular-nums [font-stretch:80%] sm:text-4xl">
               <span className={open > 0 ? "text-signal" : ""}>{open}</span>
-              <span className="annot font-sans font-normal text-ink/55">
+              <span className="annot font-sans font-normal text-ink/70">
                 open · {fixedCount} verified
               </span>
             </dd>
@@ -240,7 +268,7 @@ export function TestLab() {
       </div>
 
       <figcaption className="mt-3 flex items-start justify-between gap-4">
-        <p className="max-w-md text-xs leading-relaxed text-ink/60">
+        <p className="max-w-md text-xs leading-relaxed text-ink/75">
           <span className="font-mono text-ink">fig. 1</span>: a <em>simulated</em> run across the kinds of checks
           I run on AI chat. Not live data.
         </p>
@@ -248,14 +276,14 @@ export function TestLab() {
           type="button"
           onClick={restart}
           disabled={!!reduce}
-          className="annot link-draw shrink-0 pb-0.5 text-cobalt disabled:hidden"
+          className="annot misreg shrink-0 pb-0.5 text-ink disabled:hidden"
         >
           ↻ Re-run
         </button>
       </figcaption>
       <p className="sr-only">
-        Animated illustration of a test suite: rows for {labAreas.join(", ")}; cells turn blue as tests pass,
-        orange when a defect is flagged, then the defects are re-tested and verified.
+        Animated illustration of a test suite: rows for {labAreas.join(", ")}; cells are ticked as tests pass,
+        circled when a defect is flagged, then the defects are re-tested and verified.
       </p>
     </figure>
   )

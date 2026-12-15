@@ -5,24 +5,29 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ------------------------------------------------------------------
-   Electric Editorial: brand palette
-   ivory (ground) · ink (type) · cobalt (action) · signal (accent) · mist
+   RED PEN PROOF
+   The site is a printer's proof being checked by a reviewer.
+   ivory  = proof paper        ink    = printed type
+   signal = the red pen        cobalt = ballpoint blue (hand-filled entries, ticks)
+   guide  = non-photo blue (layout guides)   mist = blue-line paper tint
+   No glows, no gradients, no blur: only paper, ink and pen.
    ------------------------------------------------------------------ */
 :root {
-  --ivory: #f4f0e6;
-  --ink: #20212a;
-  --cobalt: #315cff;
-  --signal: #ff573d;
-  --mist: #d8e0ff;
+  --ivory: #f3eee3;
+  --ink: #1d1c1a;
+  --signal: #c9311b; /* 4.6:1 on ivory (and ivory on it), so small red labels stay readable */
+  --cobalt: #2a44c9;
+  --guide: #8fb3e3;
+  --mist: #e3ebf5;
 
-  /* shadcn tokens, mapped onto the brand palette */
+  /* shadcn tokens, mapped onto the palette */
   --background: var(--ivory);
   --foreground: var(--ink);
   --card: var(--ivory);
   --card-foreground: var(--ink);
   --popover: var(--ivory);
   --popover-foreground: var(--ink);
-  --primary: var(--cobalt);
+  --primary: var(--ink);
   --primary-foreground: var(--ivory);
   --secondary: var(--mist);
   --secondary-foreground: var(--ink);
@@ -34,7 +39,7 @@
   --border: color-mix(in oklab, var(--ink) 16%, var(--ivory));
   --input: color-mix(in oklab, var(--ink) 20%, var(--ivory));
   --ring: var(--cobalt);
-  --radius: 0.25rem;
+  --radius: 0px;
 }
 
 @theme inline {
@@ -43,6 +48,7 @@
   --color-cobalt: var(--cobalt);
   --color-signal: var(--signal);
   --color-mist: var(--mist);
+  --color-guide: var(--guide);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -67,11 +73,12 @@
   --font-display: var(--font-bricolage);
   --font-heading: var(--font-bricolage);
   --font-mono: var(--font-jetbrains);
+  --font-hand: var(--font-caveat);
 
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
 
   --animate-marquee: marquee var(--duration) infinite linear;
   --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
@@ -101,7 +108,7 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--cobalt);
+    background: var(--signal);
     color: var(--ivory);
   }
   :focus-visible {
@@ -110,7 +117,7 @@
   }
 }
 
-/* ---- Editorial utilities ---- */
+/* ---- Print utilities ---- */
 
 /* Underline that draws in from the left on hover. */
 .link-draw {
@@ -125,13 +132,77 @@
   background-size: 100% 1px;
 }
 
-/* Small uppercase technical annotation. */
+/* Printer's slug: small uppercase technical annotation. */
 .annot {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.4;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/* The reviewer's handwriting. */
+.hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1;
+}
+
+/* Misregistration: on hover the red plate slips out of register behind the type. */
+.misreg-group {
+  transition: text-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.misreg {
+  text-shadow: 0 0 0 transparent;
+  transition: text-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .misreg:hover,
+  .group:hover .misreg-group,
+  .misreg:focus-visible {
+    text-shadow: 0.045em 0.03em 0 var(--signal);
+  }
+}
+
+/* Blue-line layout guides: the faint column guides a proof is laid out on. */
+.blueline {
+  background-image: linear-gradient(to right, color-mix(in oklab, var(--guide) 38%, transparent) 1px, transparent 1px);
+  background-size: calc(100% / 12) 100%;
+}
+
+/* Hand-drawn pen strokes (SVG paths drawn with stroke-dashoffset). */
+.pen-path {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Undrawn hover strokes are hidden outright: a zero-length dash still paints its round cap as a stray dot. */
+.pen-hover .pen-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 0s linear 0.55s;
+}
+@media (hover: hover) {
+  .group:hover .pen-hover .pen-path,
+  .group:focus-visible .pen-hover .pen-path,
+  .group:focus-within .pen-hover .pen-path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0s;
+  }
+}
+/* Touch screens cannot hover: show the stroke as a quiet link underline in the text colour, not the red pen. */
+@media (hover: none) {
+  .pen-hover .pen-path { stroke-dashoffset: 0; opacity: 0.35; stroke: currentColor; transition: none; }
 }
 
 /* Display letters that loosen when hovered: weight and width are variable axes. */
@@ -141,13 +212,6 @@
     font-weight 0.5s cubic-bezier(0.22, 1, 0.36, 1),
     font-stretch 0.5s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.3s;
-}
-@media (hover: hover) {
-  .flex-letter:hover {
-    font-weight: 300;
-    font-stretch: 100%;
-    color: var(--cobalt);
-  }
 }
 
 @keyframes lab-pulse {
@@ -161,5 +225,6 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .lab-pulse { animation: none; }
-  .flex-letter { transition: none; }
+  .flex-letter, .misreg { transition: none; }
+  .pen-hover .pen-path { transition: none; }
 }

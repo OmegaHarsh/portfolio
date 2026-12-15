@@ -1,4 +1,6 @@
 // All site content lives here. Edit this file to update the portfolio.
+// The page shows the short versions (lede, highlights, method names). The long ones stay here on purpose:
+// Otto, the chat agent, answers from everything in this file.
 // Facts come from the résumé (public/Harsh_Shahu_Resume_QA.pdf) and my own QA work. Keep it that way.
 // The chatbot case study is under an NDA: no product, company, client, ticket or customer details.
 
@@ -26,17 +28,24 @@ export const profile = {
   available: true,
 }
 
+// Every section, in page order. The § number of each section is its position here (About = 01).
 export const nav = [
   { id: "about", label: "About" },
   { id: "chatbot", label: "AI chatbot" },
   { id: "claude-code", label: "Claude Code" },
-  { id: "expertise", label: "Expertise" },
+  { id: "security", label: "Payments" },
   { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
   { id: "contact", label: "Contact" },
 ]
 
+/** "02" for the second section, etc. Keeps § marks and nav numbers in step. */
+export const sectionNo = (id: string) => String(nav.findIndex((l) => l.id === id) + 1).padStart(2, "0")
+
 export const about = {
+  // What the page shows. `body` below is the long version, kept for Otto.
+  lede: "At Abmiro Solutions I test with Claude Code every day. My main test subject is an LLM: a WhatsApp assistant that real customers talk to.",
   statement: [
     { text: "I test software " },
     { text: "with AI", accent: true },
@@ -49,11 +58,12 @@ export const about = {
     "My biggest test subject right now is an LLM: a Claude-powered WhatsApp assistant that real customers talk to. Testing it means checking language, context and judgement, not just buttons. Before this I did manual QA at SmartKargo with TestRail, Postman and JIRA.",
   ],
   facts: [
-    { k: "Based in", v: "Pune, Maharashtra, India" },
-    { k: "Currently", v: "Product Quality & Support Analyst, Abmiro Solutions" },
+    // `show`: on the page. The rest is for Otto.
+    { k: "Currently", v: "Product Quality & Support Analyst, Abmiro Solutions", show: true },
+    { k: "Previously", v: "Manual QA Intern, SmartKargo", show: true },
+    { k: "Based in", v: "Pune, Maharashtra, India", show: true },
+    { k: "Education", v: "B.E. Computer Science, 2025", show: true },
     { k: "Focus", v: "AI-assisted QA · LLM chatbot testing" },
-    { k: "Previously", v: "Manual QA Intern, SmartKargo" },
-    { k: "Education", v: "B.E. Computer Science, 2025" },
     { k: "Code", v: "Java, C++" },
     { k: "Speaks", v: "English, Hindi, Marathi" },
   ],
@@ -104,19 +114,19 @@ export const claudeCode = {
   steps: [
     {
       title: "Explore",
-      body: "Claude Code maps an app, or a bot's architecture, so I can aim tests at the riskiest paths.",
+      body: "Maps the app or bot, so I test the riskiest paths first.",
     },
     {
       title: "Generate",
-      body: "It drafts Playwright tests and test conversations. I refine them until I trust them.",
+      body: "Drafts Playwright tests and test chats. I refine them.",
     },
     {
       title: "Drive",
-      body: "Through Claude in Chrome it runs long sessions in real browsers, WhatsApp Web included.",
+      body: "Runs long sessions in real browsers, WhatsApp Web included.",
     },
     {
       title: "Evidence",
-      body: "Every run keeps screenshots, network calls and backend logs. I check each result myself.",
+      body: "Keeps screenshots, network calls and logs. I check every result.",
     },
   ],
   uses: [
@@ -145,23 +155,23 @@ export const claudeCode = {
 // never the product's features, its behaviour or any results.
 export const chatbot = {
   intro:
-    "An AI assistant that real customers talk to on WhatsApp. It reads everyday, mixed-language messages and acts on them, so every reply has to be right, not just sound right.",
+    "A WhatsApp AI assistant that real customers talk to. Every reply has to be right, not just sound right.",
   method: [
     {
       title: "Converse",
-      body: "Real messages, written the way customers write them: casual, mixed-language, several requests at once.",
+      body: "Real messages, written the way customers write.",
     },
     {
       title: "Verify",
-      body: "Never trust the reply. Every action the bot claims is checked against the backend.",
+      body: "Every claimed action checked against the backend.",
     },
     {
       title: "Report",
-      body: "Jira tickets with exact messages and evidence, drafted with Claude through the Jira connector.",
+      body: "Jira tickets with exact messages and evidence.",
     },
     {
       title: "Retest",
-      body: "Each fix is retested with the original wording before it moves on.",
+      body: "Fixes retested with the original wording.",
     },
   ],
   checks: [
@@ -178,18 +188,18 @@ export const security = {
   cases: [
     {
       title: "Amount tampering",
-      attempt: "Change the order amount on its way from the client to the server.",
-      expected: "Payment rejected. The server never trusts an amount sent by the client.",
+      attempt: "Edit the amount between client and server.",
+      expected: "Rejected. The server never trusts the client's amount.",
     },
     {
       title: "Invalid webhook signature",
-      attempt: "Send a payment webhook with a forged or missing signature.",
-      expected: "Webhook rejected, order state unchanged.",
+      attempt: "Send a webhook with a forged or missing signature.",
+      expected: "Rejected. Order unchanged.",
     },
     {
       title: "Replayed request",
-      attempt: "Send a previously valid webhook request a second time.",
-      expected: "Duplicate ignored. The payment is captured exactly once.",
+      attempt: "Resend a webhook that was valid once.",
+      expected: "Ignored. Captured exactly once.",
     },
   ],
 }
@@ -221,6 +231,12 @@ export const experience = [
     period: "Sep 2026 – Present",
     year: "2026",
     current: true,
+    // On the page. `points` is the full list, kept for Otto and matching the résumé.
+    highlights: [
+      "Test a Claude-powered WhatsApp assistant, checking every reply against the backend.",
+      "Use Claude Code daily to drive test sessions, write Playwright tests and draft bug reports.",
+      "Test payment gateways and webhooks, including tampering and replay attacks.",
+    ],
     points: [
       "Test a Claude-powered WhatsApp assistant used by real customers, checking every reply against the backend rather than trusting what the bot says.",
       "Stress-test it with rapid message bursts and difficult input, and track each issue in Jira from report to retest.",
@@ -237,6 +253,10 @@ export const experience = [
     period: "Nov 2025 – Jun 2026",
     year: "2025",
     current: false,
+    highlights: [
+      "Functional and regression testing of cargo modules, with test cases in TestRail.",
+      "API testing in Postman; defects tracked in JIRA through Agile sprints.",
+    ],
     points: [
       "Tested cargo management modules (functional and regression); designed and executed test cases in TestRail.",
       "Ran API tests in Postman, validating request and response data and status codes.",
@@ -250,6 +270,7 @@ export const experience = [
     period: "Jun 2024 – Jul 2024",
     year: "2024",
     current: false,
+    highlights: ["Built a Student Registration System in Java with JDBC and MySQL."],
     points: ["Built a Student Registration System in Java with JDBC/MySQL database integration and backend logic."],
   },
 ]
@@ -262,12 +283,14 @@ export const projects: {
   description: string
   stack: string[]
   art: ProjectArt
+  // Optional: a live demo and/or source link. Rendered only when present.
+  links?: { label: string; href: string }[]
 }[] = [
   {
     title: "Goal Rivals",
     kind: "Personal product",
     description:
-      "A self-improvement app where friends compete on personal goals and approve each other's progress. Built end to end and deployed with AI-assisted development, tested with Vitest and Playwright in GitHub Actions CI.",
+      "Friends compete on personal goals and approve each other's progress. Built with AI-assisted development, tested with Vitest and Playwright in CI.",
     stack: ["Next.js", "TypeScript", "Supabase", "Vercel", "Vitest", "Playwright", "GitHub Actions"],
     art: "rivals",
   },

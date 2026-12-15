@@ -27,7 +27,9 @@ export function CopyEmail({ email, className }: { email: string; className?: str
       onClick={copy}
       className={cn(
         "annot inline-flex h-8 min-w-[5.5rem] items-center justify-center gap-1.5 border px-2.5 transition-colors duration-200",
-        copied ? "border-cobalt bg-cobalt text-ivory" : "border-ink hover:bg-ink hover:text-ivory",
+        copied
+          ? "border-cobalt bg-cobalt text-ivory"
+          : "border-ink text-ink hover:bg-ink hover:text-ivory",
         className
       )}
     >

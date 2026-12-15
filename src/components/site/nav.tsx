@@ -1,13 +1,16 @@
 "use client"
 
-import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react"
-import { useEffect, useState } from "react"
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react"
+import { useReducedMotion } from "./use-reduced-motion"
+import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
-import { nav, profile } from "@/data/portfolio"
+import { nav, profile, sectionNo } from "@/data/portfolio"
 import { ease } from "./reveal"
 import { shell } from "./marks"
+import { Pen } from "./pen"
 
-const links = nav.filter((l) => l.id !== "contact")
+// About sits directly under the hero and Contact has its own button, so the bar lists the sections between them.
+const links = nav.filter((l) => l.id !== "about" && l.id !== "contact")
 
 function useActiveSection() {
   const [active, setActive] = useState<string | null>(null)
@@ -26,16 +29,38 @@ function useActiveSection() {
 }
 
 export function Nav() {
-  const { scrollY } = useScroll()
+  const { scrollY, scrollYProgress } = useScroll()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const active = useActiveSection()
   const reduce = useReducedMotion()
+  const menuRef = useRef<HTMLDivElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const wasOpen = useRef(false)
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 12))
 
+  // Modal menu: Escape closes, Tab stays inside, focus returns to the Menu button afterwards.
   useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    if (!open) {
+      if (wasOpen.current) toggleRef.current?.focus({ preventScroll: true })
+      wasOpen.current = false
+      return
+    }
+    wasOpen.current = true
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return setOpen(false)
+      if (e.key !== "Tab" || !menuRef.current) return
+      const items = menuRef.current.querySelectorAll<HTMLElement>("a[href], button")
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
     document.documentElement.style.overflow = "hidden"
     window.addEventListener("keydown", onKey)
     return () => {
@@ -48,21 +73,27 @@ export function Nav() {
     <>
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300",
-          scrolled ? "border-ink/15 bg-ivory/95 backdrop-blur-sm" : "border-transparent bg-transparent"
+          "fixed inset-x-0 top-0 z-50 border-b text-ink transition-[background-color,border-color] duration-300",
+          scrolled ? "border-ink bg-ivory" : "border-transparent bg-transparent"
         )}
       >
+        {/* Reading progress: a red-pen rule along the bottom of the bar */}
+        <motion.span
+          aria-hidden
+          className="absolute inset-x-0 -bottom-[2px] h-[2px] origin-left bg-signal"
+          style={{ scaleX: scrollYProgress }}
+        />
         <nav aria-label="Primary" className={cn(shell, "flex h-16 items-center justify-between gap-6")}>
           <a href="#top" className="group flex items-baseline gap-2">
-            <span className="size-2.5 self-center bg-cobalt transition-transform duration-500 group-hover:rotate-45" />
-            <span className="font-display text-[1.05rem] font-bold tracking-tight [font-stretch:85%]">
+            <span className="size-2.5 self-center rounded-full bg-signal transition-transform duration-500 group-hover:scale-125" />
+            <span className="misreg font-display text-[1.05rem] font-bold tracking-tight [font-stretch:85%]">
               {profile.name}
             </span>
-            <span className="annot hidden text-ink/60 sm:inline">/ QA</span>
+            <span className="hand hidden text-lg text-signal sm:inline">/ QA</span>
           </a>
 
           <ul className="hidden items-center gap-0.5 lg:flex">
-            {links.map((l, i) => {
+            {links.map((l) => {
               const isActive = active === l.id
               return (
                 <li key={l.id}>
@@ -71,20 +102,25 @@ export function Nav() {
                     aria-current={isActive ? "true" : undefined}
                     className={cn(
                       "relative flex items-baseline gap-1.5 px-2.5 py-2 text-[0.84rem] transition-colors",
-                      isActive ? "text-ink" : "text-ink/65 hover:text-ink"
+                      isActive ? "text-ink" : "text-ink/70 hover:text-ink"
                     )}
                   >
-                    <span className="font-mono text-[0.65rem] text-ink/45 tabular-nums">
-                      {String(i + 1).padStart(2, "0")}
+                    <span className={cn("font-mono text-[0.65rem] tabular-nums transition-colors", isActive ? "text-signal" : "text-ink/65")}>
+                      {sectionNo(l.id)}
                     </span>
-                    {l.label}
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-x-2.5 -bottom-px h-[2px] bg-cobalt"
-                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
-                      />
-                    )}
+                    <span className="relative">
+                      {l.label}
+                      {/* The reviewer underlines where you are; it travels between items. */}
+                      {isActive && (
+                        <motion.span
+                          layoutId="nav-active"
+                          className="pointer-events-none absolute inset-x-0 -bottom-[7px] h-[7px]"
+                          transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                        >
+                          <Pen shape="underline" trigger="static" className="inset-0 size-full" />
+                        </motion.span>
+                      )}
+                    </span>
                   </a>
                 </li>
               )
@@ -94,7 +130,7 @@ export function Nav() {
           <div className="flex items-center gap-2">
             <a
               href="#contact"
-              className="group hidden items-center gap-2 bg-ink px-4 py-2.5 text-[0.84rem] font-medium text-ivory transition-colors hover:bg-cobalt sm:inline-flex"
+              className="group hidden items-center gap-2 bg-ink px-4 py-2.5 text-[0.84rem] font-medium text-ivory transition-[box-shadow,transform] duration-300 hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[4px_4px_0_0_var(--signal)] sm:inline-flex"
             >
               Get in touch
               <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5">
@@ -102,6 +138,7 @@ export function Nav() {
               </span>
             </a>
             <button
+              ref={toggleRef}
               type="button"
               onClick={() => setOpen(true)}
               aria-expanded={open}
@@ -121,22 +158,23 @@ export function Nav() {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={menuRef}
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
             aria-label="Site menu"
-            className="fixed inset-0 z-[60] flex flex-col bg-ink text-ivory"
+            className="blueline fixed inset-0 z-[60] flex flex-col bg-ivory text-ink"
             initial={reduce ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
             animate={reduce ? { opacity: 1 } : { clipPath: "inset(0 0 0% 0)" }}
             exit={reduce ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.55, ease }}
           >
             <div className={cn(shell, "flex h-16 items-center justify-between")}>
-              <span className="annot text-ivory/60">Index</span>
+              <span className="hand text-2xl text-signal">Index</span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="annot flex h-10 items-center border border-ivory/40 px-3"
+                className="annot flex h-10 items-center border border-ink px-3"
                 autoFocus
               >
                 Close ✕
@@ -153,13 +191,14 @@ export function Nav() {
                   <a
                     href={`#${l.id}`}
                     onClick={() => setOpen(false)}
-                    className="group flex items-baseline gap-4 border-b border-ivory/15 py-2.5"
+                    className="group relative flex items-baseline gap-4 border-b border-ink/20 py-2.5"
                   >
-                    <span className="font-mono text-xs text-ivory/50 tabular-nums">
-                      {String(i + 1).padStart(2, "0")}
+                    <span className="font-mono text-xs text-ink/65 tabular-nums">
+                      {sectionNo(l.id)}
                     </span>
-                    <span className="font-display text-4xl font-semibold tracking-tight [font-stretch:80%] transition-colors group-hover:text-mist sm:text-5xl">
+                    <span className="relative font-display text-4xl font-semibold tracking-tight [font-stretch:80%] sm:text-5xl">
                       {l.label}
+                      <Pen shape="underline" trigger="hover" className="-bottom-[0.2em] left-0 h-[0.35em] w-full" />
                     </span>
                   </a>
                 </motion.li>

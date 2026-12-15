@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { profile } from "@/data/portfolio";
 import "./globals.css";
 
@@ -15,6 +15,12 @@ const sans = Instrument_Sans({
   variable: "--font-instrument",
   subsets: ["latin"],
   axes: ["wdth"],
+});
+
+// The reviewer's handwriting: red-pen margin notes and hand-filled form entries.
+const hand = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
 });
 
 // Technical annotations: test IDs, labels, statuses.
@@ -141,7 +147,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${display.variable} ${sans.variable} ${mono.variable} h-full antialiased`}
+      className={`${display.variable} ${sans.variable} ${mono.variable} ${hand.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <script
