@@ -3,9 +3,15 @@
 // The chatbot case study is under an NDA: no product, company, client, ticket or customer details.
 
 export const profile = {
+  // The live address. Change this one line if you move to a custom domain.
+  url: "https://harsh-shahu.vercel.app",
   name: "Harsh Shahu",
   fullName: "Harsh Anil Shahu",
   role: "Software QA Engineer",
+  // What search engines show: the name first, then what I do and where.
+  seoTitle: "Harsh Shahu · Software QA Engineer in Pune | AI-Assisted Testing",
+  seoDescription:
+    "Harsh Shahu: software QA engineer in Pune, India. Testing web apps and AI chatbots with Claude Code, Playwright automation and payment security testing.",
   tagline: "I break software on purpose, so your users never do.",
   summary:
     "QA engineer who tests with Claude Code every day, and tests AI products too: right now, a Claude-powered WhatsApp assistant that real customers talk to.",

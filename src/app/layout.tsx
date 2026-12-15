@@ -23,12 +23,26 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-const title = `${profile.name} · ${profile.role}`;
+const title = profile.seoTitle;
+const description = profile.seoDescription;
 
 export const metadata: Metadata = {
+  // Makes every relative URL (canonical, Open Graph image) absolute on the live domain.
+  metadataBase: new URL(profile.url),
   title,
-  description: profile.summary,
+  description,
+  applicationName: profile.name,
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
   keywords: [
+    "Harsh Shahu",
+    "Harsh Anil Shahu",
+    "Harsh Shahu QA",
+    "Harsh Shahu Pune",
     "QA Engineer",
     "AI Testing",
     "LLM Chatbot Testing",
@@ -41,27 +55,86 @@ export const metadata: Metadata = {
     "Payment Testing",
     "Pune",
   ],
-  authors: [{ name: profile.fullName }],
+  authors: [{ name: profile.fullName, url: profile.url }],
+  creator: profile.fullName,
+  category: "portfolio",
   openGraph: {
     title,
-    description: profile.tagline,
+    description,
+    url: "/",
+    siteName: profile.name,
+    locale: "en_IN",
     type: "profile",
+    firstName: "Harsh",
+    lastName: "Shahu",
+    username: profile.githubLabel,
   },
-  twitter: { card: "summary", title, description: profile.tagline },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export const viewport: Viewport = {
   themeColor: "#f4f0e6",
 };
 
-const personJsonLd = {
+// Structured data: tells search engines this page is the profile of one specific person,
+// and links that person to the same identity on LinkedIn and GitHub.
+const personId = `${profile.url}/#person`;
+const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.fullName,
-  jobTitle: profile.role,
-  email: `mailto:${profile.email}`,
-  address: { "@type": "PostalAddress", addressLocality: "Pune", addressCountry: "IN" },
-  sameAs: [profile.linkedin, profile.github],
+  "@graph": [
+    {
+      "@type": "ProfilePage",
+      "@id": `${profile.url}/#profile`,
+      url: profile.url,
+      name: title,
+      description,
+      inLanguage: "en-IN",
+      mainEntity: { "@id": personId },
+      isPartOf: { "@id": `${profile.url}/#website` },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${profile.url}/#website`,
+      url: profile.url,
+      name: profile.name,
+      alternateName: [profile.fullName, `${profile.name} Portfolio`],
+      publisher: { "@id": personId },
+    },
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: profile.name,
+      alternateName: [profile.fullName, profile.githubLabel],
+      givenName: "Harsh",
+      familyName: "Shahu",
+      url: profile.url,
+      image: `${profile.url}/opengraph-image`,
+      jobTitle: profile.role,
+      description,
+      email: `mailto:${profile.email}`,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Pune",
+        addressRegion: "Maharashtra",
+        addressCountry: "IN",
+      },
+      worksFor: { "@type": "Organization", name: "Abmiro Solutions" },
+      alumniOf: { "@type": "CollegeOrUniversity", name: "Mauli Group of Institutions, Shegaon" },
+      knowsAbout: [
+        "Software testing",
+        "Quality assurance",
+        "AI-assisted testing",
+        "LLM chatbot testing",
+        "Claude Code",
+        "Playwright",
+        "Test automation",
+        "API testing",
+        "Payment security testing",
+      ],
+      knowsLanguage: ["English", "Hindi", "Marathi"],
+      sameAs: [profile.linkedin, profile.github],
+    },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -73,7 +146,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
         {children}
       </body>

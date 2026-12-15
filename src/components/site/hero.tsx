@@ -98,7 +98,7 @@ export function Hero() {
         </motion.div>
 
         <h1 className="sr-only">
-          {profile.name}, {profile.role}
+          {profile.name}, {profile.role} in {profile.location}
         </h1>
 
         {/* Row 1: HARSH + subject note */}

@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils"
-import { about } from "@/data/portfolio"
+import { about, profile } from "@/data/portfolio"
 import { Crosshair, SectionMark, grid, shell } from "./marks"
 import { Reveal } from "./reveal"
 
@@ -12,7 +12,7 @@ export function About() {
         <div className={cn(grid, "mt-10 gap-y-12 md:mt-14")}>
           <Reveal className="col-span-12 lg:col-span-3">
             <h2 id="about-title" className="annot flex items-center gap-2 text-ink">
-              <Crosshair className="size-3.5" /> The tester
+              <Crosshair className="size-3.5" /> About {profile.name}
             </h2>
           </Reveal>
 
