@@ -5,8 +5,8 @@
 // The chatbot case study is under an NDA: no product, company, client, ticket or customer details.
 
 export const profile = {
-  // The live address. Change this one line if you move to a custom domain.
-  url: "https://harsh-shahu.vercel.app",
+  // The live address: canonical URL, sitemap, robots, social card and structured data all come from this.
+  url: "https://harshshahu.online",
   name: "Harsh Shahu",
   fullName: "Harsh Anil Shahu",
   role: "Software QA Engineer",
