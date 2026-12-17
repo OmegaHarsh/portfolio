@@ -28,6 +28,8 @@ const MAX_CHARS = 600
 const MAX_OUTPUT_TOKENS = 450
 // The model writes this token when someone asks for the résumé; the chat UI turns it into a real download.
 const RESUME_TOKEN = "[[RESUME]]"
+// ...and this one when someone wants to get in touch; the UI shows Yes / No and sends the email itself.
+const CONTACT_TOKEN = "[[CONTACT]]"
 const FIRST_CHUNK_TIMEOUT_MS = 12_000
 const TOTAL_TIMEOUT_MS = 30_000
 
@@ -101,6 +103,8 @@ Rules:
 - Tone: friendly, precise and a little dry, like a good reviewer.
 - If the visitor asks for Harsh's résumé or CV (or to download, see or get it), reply with exactly this text and nothing else: Sure, Harsh's résumé is downloading now. ${RESUME_TOKEN}
   Never write a résumé URL or file path; the website turns the token into the download.
+- If the visitor wants to contact, reach, message, hire or set up a call with Harsh, reply with exactly this text and nothing else: Happy to pass a message on. Want me to email Harsh for you? ${CONTACT_TOKEN}
+  Do not ask for their details yourself; the website shows Yes / No buttons and a short form.
 
 PROFILE
 ${knowledge}`

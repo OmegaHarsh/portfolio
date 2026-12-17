@@ -7,17 +7,25 @@ import { cn } from "@/lib/utils"
 import { profile } from "@/data/portfolio"
 import { ease } from "./reveal"
 
-type Msg = { role: "user" | "model"; text: string; resume?: boolean }
+type Contact = "ask" | "form" | "no" | "sent"
+type Msg = { role: "user" | "model"; text: string; resume?: boolean; contact?: Contact; sentTo?: string }
 
 // The server's model writes this token when someone asks for the résumé; we turn it into a real download.
 const RESUME_TOKEN = "[[RESUME]]"
 const ASKS_FOR_RESUME = /\b(r[eé]sum[eé]s?|cv|curriculum vitae)\b/i
 const RESUME_FILE = profile.resume.split("/").pop() || "resume.pdf"
 
+// ...and this one when the visitor wants to reach Harsh: we ask Yes / No, then send via /api/contact.
+const CONTACT_TOKEN = "[[CONTACT]]"
+const WANTS_CONTACT =
+  /\b(contact|reach|email|message|hire|call|talk to|speak (to|with)|get in touch with)\s+(harsh|him)\b|\bhow (can|do) i (contact|reach|email|message)\b|\bget in touch\b/i
+
 /** Hide the token (and a half-received token at the end of a streaming reply). */
 function clean(text: string) {
   return text
     .split(RESUME_TOKEN)
+    .join("")
+    .split(CONTACT_TOKEN)
     .join("")
     .replace(/\[\[?[A-Z]*\]?$/, "")
     .replace(/\s+([.,:;!?])/g, "$1")
@@ -166,6 +174,8 @@ export function OttoAgent() {
       if (text.includes(RESUME_TOKEN) || ASKS_FOR_RESUME.test(q)) {
         setMessages([...history, { role: "model", text, resume: true }])
         downloadResume()
+      } else if (text.includes(CONTACT_TOKEN) || WANTS_CONTACT.test(q)) {
+        setMessages([...history, { role: "model", text, contact: "ask" }])
       }
     } catch (err) {
       if ((err as Error).name === "AbortError") return
@@ -180,6 +190,9 @@ export function OttoAgent() {
   useEffect(() => {
     askRef.current = ask
   })
+
+  const patchMessage = (i: number, patch: Partial<Msg>) =>
+    setMessages((ms) => ms.map((m, j) => (j === i ? { ...m, ...patch } : m)))
 
   return (
     <>
@@ -314,6 +327,14 @@ export function OttoAgent() {
                         <span aria-hidden>↓</span> Download résumé <span className="annot text-ink/50">PDF</span>
                       </a>
                     )}
+                    {m.contact && (
+                      <ContactOffer
+                        state={m.contact}
+                        sentTo={m.sentTo}
+                        asked={messages.filter((x) => x.role === "user").map((x) => x.text)}
+                        onChange={(contact, sentTo) => patchMessage(i, { contact, sentTo })}
+                      />
+                    )}
                     {busy && i === messages.length - 1 && (
                       <span aria-hidden className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[0.15em] animate-pulse bg-signal" />
                     )}
@@ -382,5 +403,165 @@ export function OttoAgent() {
         )}
       </AnimatePresence>
     </>
+  )
+}
+
+/** The Yes / No question under Otto's reply, then a short note that /api/contact emails to Harsh. */
+function ContactOffer({
+  state,
+  sentTo,
+  asked,
+  onChange,
+}: {
+  state: Contact
+  sentTo?: string
+  asked: string[]
+  onChange: (state: Contact, sentTo?: string) => void
+}) {
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [message, setMessage] = useState("")
+  const [website, setWebsite] = useState("") // honeypot: hidden from people, bots fill it in
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const emailRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (state === "form") emailRef.current?.focus()
+  }, [state])
+
+  const field =
+    "w-full border-b border-ink/40 bg-transparent py-1 text-[0.9rem] outline-none placeholder:text-ink/40 focus:border-ink"
+
+  if (state === "sent") {
+    return (
+      <p className="annot mt-3 whitespace-normal text-ink/80">
+        <span className="text-signal">✓ Sent.</span> Harsh will reply to {sentTo}.
+      </p>
+    )
+  }
+
+  if (state === "no") {
+    return (
+      <p className="mt-2 text-[0.9rem] whitespace-normal text-ink/80">
+        No problem. You can also write to him at{" "}
+        <a href={`mailto:${profile.email}`} className="link-draw text-ink">
+          {profile.email}
+        </a>
+        .
+      </p>
+    )
+  }
+
+  if (state === "ask") {
+    return (
+      <div className="mt-3 flex flex-wrap gap-2 whitespace-normal" role="group" aria-label="Email Harsh?">
+        <button
+          type="button"
+          onClick={() => onChange("form")}
+          className="border-2 border-ink bg-ink px-3 py-1.5 text-sm font-medium text-ivory shadow-[3px_3px_0_0_var(--signal)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
+        >
+          Yes, email Harsh
+        </button>
+        <button
+          type="button"
+          onClick={() => onChange("no")}
+          className="border-2 border-ink px-3 py-1.5 text-sm font-medium transition-colors hover:bg-ink hover:text-ivory"
+        >
+          No thanks
+        </button>
+      </div>
+    )
+  }
+
+  async function send(e: React.FormEvent) {
+    e.preventDefault()
+    if (sending) return
+    setError(null)
+    setSending(true)
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, email, message, website, asked }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(data?.error || "Couldn't send just now.")
+      onChange("sent", email.trim())
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <form onSubmit={send} className="relative mt-3 space-y-2.5 border-2 border-ink bg-ivory p-3 whitespace-normal">
+      <p className="annot text-ink/70">Your note to Harsh</p>
+      <label className="block">
+        <span className="sr-only">Your email (required)</span>
+        <input
+          ref={emailRef}
+          type="email"
+          required
+          maxLength={120}
+          autoComplete="email"
+          placeholder="Your email *"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={field}
+        />
+      </label>
+      <label className="block">
+        <span className="sr-only">Your name (optional)</span>
+        <input
+          maxLength={80}
+          autoComplete="name"
+          placeholder="Your name (optional)"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={field}
+        />
+      </label>
+      <label className="block">
+        <span className="sr-only">Message (required)</span>
+        <textarea
+          required
+          minLength={5}
+          maxLength={2000}
+          rows={3}
+          placeholder="What would you like to tell him? *"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          className={cn(field, "resize-none")}
+        />
+      </label>
+      <input
+        tabIndex={-1}
+        aria-hidden
+        autoComplete="off"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        className="absolute -left-[9999px] h-0 w-0 opacity-0"
+      />
+      {error && (
+        <p role="alert" className="annot text-signal">
+          {error}
+        </p>
+      )}
+      <div className="flex items-center gap-3 pt-1">
+        <button
+          type="submit"
+          disabled={sending}
+          className={cn("bg-ink px-3.5 py-2 text-sm font-medium text-ivory", sending && "opacity-50")}
+        >
+          {sending ? "Sending…" : "Send to Harsh"}
+        </button>
+        <button type="button" onClick={() => onChange("ask")} className="annot text-ink/60 hover:text-ink">
+          Cancel
+        </button>
+      </div>
+    </form>
   )
 }

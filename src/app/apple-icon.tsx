@@ -2,7 +2,8 @@ import { ImageResponse } from "next/og"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 
-// Home-screen icon for phones: the HS monogram on the brand ink.
+// Home-screen icon for phones: the HS monogram with a red-pen underline,
+// matching favicon.ico and icon.png (iOS rounds the corners itself).
 export const size = { width: 180, height: 180 }
 export const contentType = "image/png"
 
@@ -18,15 +19,16 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#20212A",
-          color: "#F4F0E6",
+          position: "relative",
+          background: "#1d1c1a",
+          color: "#f3eee3",
           fontFamily: "Display",
-          fontSize: 96,
-          letterSpacing: -3,
+          fontSize: 100,
+          letterSpacing: -4,
         }}
       >
         HS
-        <div style={{ display: "flex", width: 18, height: 18, background: "#315CFF", marginLeft: 6, marginTop: 42 }} />
+        <div style={{ position: "absolute", left: 31, right: 31, bottom: 31, height: 13, background: "#e3361d", borderRadius: 13 }} />
       </div>
     ),
     { ...size, fonts: [{ name: "Display", data: display, weight: 800, style: "normal" }] }
