@@ -38,7 +38,8 @@ export const metadata: Metadata = {
   title,
   description,
   applicationName: profile.name,
-  alternates: { canonical: "/" },
+  // The Markdown summary for AI assistants (see src/lib/llms.ts).
+  alternates: { canonical: "/", types: { "text/markdown": "/llms.txt" } },
   robots: {
     index: true,
     follow: true,
